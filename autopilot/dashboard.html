@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PostFlow</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--line:#e3e6ea;--text:#1c2430;--muted:#6b7583;--blue:#2563eb;--green:#15803d;--amber:#b45309;--red:#b91c1c}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 20px;background:#111827;color:#fff;position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:18px}
+.brand span{font-weight:400;font-size:12px;color:#9ca3af;margin-left:6px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{background:transparent;border:1px solid transparent;color:#cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button:hover{background:#1f2937;color:#fff}
+nav button.active{background:var(--blue);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.tab{display:none}
+.tab.active{display:block}
+h2{margin:0 0 14px;font-size:22px}
+h3{margin:0 0 10px;font-size:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.hint,.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card .num{font-size:28px;font-weight:700}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row.wrap{flex-wrap:wrap;justify-content:flex-start}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--text);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{background:#f1f5f9}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover{background:#1d4ed8}
+button.danger{color:var(--red)}
+label{display:block;margin-bottom:10px;font-size:13px;font-weight:600}
+label input,label textarea,label select{display:block;width:100%;margin-top:4px;font:inherit;font-weight:400;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+label input[type=file]{padding:6px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:8px 12px}
+legend{font-size:13px;font-weight:600}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.check{display:flex;align-items:center;gap:6px;margin:0;font-weight:400;width:auto;font-size:14px}
+.check input{display:inline;width:auto;margin:0}
+.check.off{opacity:.5}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}
+.post{display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.thumb{width:110px;height:110px;flex:none;border-radius:10px;overflow:hidden;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:30px}
+.thumb img,.thumb video{width:100%;height:100%;object-fit:cover}
+.post-main{flex:1;min-width:0}
+.caption{white-space:pre-wrap;margin:6px 0;font-size:14px}
+.tags{color:var(--blue)}
+.link{overflow-wrap:anywhere;margin-bottom:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.pill{font-size:12px;border-radius:999px;padding:2px 10px;background:#eef2f7;border:1px solid var(--line)}
+.pill.ok{background:#dcfce7;border-color:#86efac;color:var(--green)}
+.pill.bad{background:#fee2e2;border-color:#fca5a5;color:var(--red)}
+.pill.skip{background:#fef3c7;border-color:#fcd34d;color:var(--amber)}
+.note{font-size:13px;color:var(--amber);margin:2px 0}
+.note.bad{color:var(--red)}
+.badge{font-size:12px;border-radius:999px;padding:2px 9px;font-weight:600;background:#e5e7eb;color:#374151}
+.badge.blue{background:#dbeafe;color:#1d4ed8}
+.badge.amber{background:#fef3c7;color:var(--amber)}
+.badge.green{background:#dcfce7;color:var(--green)}
+.badge.red{background:#fee2e2;color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.actions input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px}
+.actions a{font-size:14px}
+.mini{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.mini:first-of-type{border-top:0}
+.plat{padding:6px 0;font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#cbd5e1;margin-right:6px}
+.dot.on{background:#22c55e}
+.ok{color:var(--green)}
+.done-links{font-size:13px;margin-top:4px}
+.agent .last{font-size:13px;margin:6px 0 0}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post.small .thumb{width:72px;height:72px;font-size:22px}
+.test{margin-top:8px;padding:5px 10px;font-size:13px}
+.test-result{display:block;margin-top:4px;font-size:13px;min-height:18px}
+.test-result.ok{color:var(--green)}
+.test-result.bad{color:var(--red)}
+.toast{position:fixed;right:18px;bottom:18px;max-width:min(460px,90vw);background:#111827;color:#fff;padding:12px 16px;border-radius:10px;opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:10;font-size:14px}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:#991b1b}
+@media (max-width:560px){.post{flex-direction:column}.thumb{width:100%;height:180px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PostFlow <span>social posting agents</span></div>
+  <nav id="nav"></nav>
+</header>
+<main>
+  <section id="tab-home" class="tab"></section>
+  <section id="tab-new" class="tab">
+    <h2>New post</h2>
+    <p class="hint">Add a picture or video. Leave the caption empty and the Caption AI writes it. Leave the time empty and the scheduler picks a good time.</p>
+    <form id="new-post-form">
+      <div class="grid2">
+        <label>Picture or video from this computer
+          <input type="file" id="np-file" accept="image/*,video/*">
+        </label>
+        <label>... or a web link to the picture or video
+          <input type="url" id="np-media" placeholder="https://example.com/photo.jpg">
+        </label>
+      </div>
+      <label>Title <input type="text" id="np-title" placeholder="Summer sale"></label>
+      <label>Caption <textarea id="np-caption" rows="3" placeholder="Leave empty and the Caption AI writes it"></textarea></label>
+      <label>Link (your product page, optional) <input type="url" id="np-link" placeholder="https://your-shop.com/products/..."></label>
+      <label>Alt text for the picture (optional) <input type="text" id="np-alt" placeholder="Describe the picture for accessibility"></label>
+      <fieldset><legend>Post to</legend><div id="np-platforms" class="checks"></div></fieldset>
+      <label>Post time (optional) <input type="datetime-local" id="np-when"></label>
+      <button class="primary" type="submit">Add post</button>
+    </form>
+  </section>
+  <section id="tab-queue" class="tab"></section>
+  <section id="tab-calendar" class="tab"></section>
+  <section id="tab-shop" class="tab"></section>
+  <section id="tab-agents" class="tab"></section>
+  <section id="tab-settings" class="tab"></section>
+</main>
+<div id="toast" class="toast"></div>
+<script>
+"use strict";
+const TABS = [["home", "Dashboard"], ["new", "New post"], ["queue", "Queue"], ["calendar", "Calendar"], ["shop", "Shop"], ["agents", "Agents"], ["settings", "Settings"]];
+const STATUS = {
+  draft: ["Draft", "gray"], ready: ["Ready", "gray"], scheduled: ["Scheduled", "blue"],
+  needs_approval: ["Needs your OK", "amber"], needs_manual: ["Post by hand", "amber"],
+  partial: ["Partly posted", "amber"], posted: ["Posted", "green"], failed: ["Failed", "red"],
+  dry_run: ["Dry run", "blue"]
+};
+const SOURCE = {
+  manual: "Added by you", video_agent: "Video agent", photo_agent: "Photo agent",
+  shop_agent: "Shop agent", shopify: "Shopify", etsy: "Etsy", feed: "Feed"
+};
+const SETTINGS = [
+  {title: "Posting", fields: [
+    {key: "posting_mode", label: "Posting mode", type: "select", options: [["queue", "queue - you approve each post first"], ["auto", "auto - due posts go out on their own"]]},
+    {key: "public_media_base_url", label: "Public media link (optional)", placeholder: "https://your-site.com - needed by Instagram, TikTok and Pinterest for local files"},
+    {key: "worker_interval_minutes", label: "Background check every (minutes, 0 = off)"},
+    {key: "max_posts_per_run", label: "Max new posts each agent makes per run"},
+    {key: "dry_run", label: "Dry run", type: "select", options: [["false","off - posts are sent for real"],["true","on - simulate posts, do not send"]]}
+  ]},
+  {title: "Security", fields: [
+    {key: "password", label: "Dashboard password (leave empty to disable)", secret: true}
+  ]},
+  {title: "AI captions", fields: [
+    {key: "ai_provider", label: "AI provider", type: "select", options: [["auto","auto - use whichever key is set"],["openai","OpenAI (ChatGPT)"],["gemini","Google Gemini"]]},
+    {key: "openai_api_key", label: "OpenAI API key", secret: true, test: "openai"},
+    {key: "openai_model", label: "OpenAI model"},
+    {key: "gemini_api_key", label: "Gemini API key", secret: true, test: "gemini"},
+    {key: "gemini_model", label: "Gemini model"}
+  ]},
+  {title: "Instagram and Facebook (Meta)", test: "meta", fields: [
+    {key: "ig_user_id", label: "Instagram user ID"},
+    {key: "fb_page_id", label: "Facebook Page ID"},
+    {key: "meta_access_token", label: "Meta access token", secret: true}
+  ]},
+  {title: "TikTok", test: "tiktok", fields: [
+    {key: "tiktok_access_token", label: "TikTok access token", secret: true},
+    {key: "tiktok_privacy", label: "TikTok privacy", type: "select", options: [["PUBLIC_TO_EVERYONE","public to everyone"],["SELF_ONLY","only me (needed before TikTok audit)"]]}
+  ]},
+  {title: "YouTube", test: "youtube", fields: [
+    {key: "youtube_access_token", label: "YouTube access token", secret: true},
+    {key: "youtube_privacy", label: "YouTube privacy", type: "select", options: [["public","public"],["unlisted","unlisted"],["private","private"]]},
+    {key: "youtube_client_id", label: "YouTube client ID (for token refresh)"},
+    {key: "youtube_client_secret", label: "YouTube client secret (for token refresh)", secret: true},
+    {key: "youtube_refresh_token", label: "YouTube refresh token", secret: true}
+  ]},
+  {title: "Pinterest", test: "pinterest", fields: [
+    {key: "pinterest_access_token", label: "Pinterest access token", secret: true},
+    {key: "pinterest_board_id", label: "Pinterest board ID"}
+  ]},
+  {title: "X (Twitter)", test: "x", fields: [
+    {key: "x_access_token", label: "X access token", secret: true}
+  ]},
+  {title: "Shopify", test: "shopify", fields: [
+    {key: "shopify_store", label: "Store name", placeholder: "my-store (or my-store.myshopify.com)"},
+    {key: "shopify_access_token", label: "Admin API access token", secret: true}
+  ]},
+  {title: "Etsy", test: "etsy", fields: [
+    {key: "etsy_api_key", label: "Etsy API key (keystring:shared_secret)", secret: true},
+    {key: "etsy_access_token", label: "Etsy access token", secret: true},
+    {key: "etsy_refresh_token", label: "Etsy refresh token", secret: true},
+    {key: "etsy_shop_id", label: "Etsy shop ID"}
+  ]}
+];
+
+let S = null;
+let current = "home";
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+function esc(value) {
+  return String(value === null || value === undefined ? "" : value).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+async function api(path, body) {
+  const options = body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)};
+  const res = await fetch(path, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || ("Request failed: " + res.status));
+  return data;
+}
+function toast(text, bad) {
+  const el = $("#toast");
+  el.textContent = text;
+  el.className = "toast show" + (bad ? " bad" : "");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.className = "toast"; }, bad ? 8000 : 4500);
+}
+function prettyTime(iso) { return iso ? String(iso).replace("T", " ").slice(0, 16) : ""; }
+function toLocalInput(iso) { return iso ? String(iso).slice(0, 16) : ""; }
+function firstLine(text) { return (text || "").split("\n")[0]; }
+function mediaUrl(media) {
+  if (!media) return "";
+  if (/^https?:\/\//i.test(media)) return media;
+  const clean = String(media).replace(/\\/g, "/");
+  if (clean.toLowerCase().startsWith("media/")) {
+    return "/media/" + clean.slice(6).split("/").map(encodeURIComponent).join("/");
+  }
+  return "";
+}
+function thumb(post) {
+  const url = mediaUrl(post.media);
+  if (!url) return `<div class="thumb empty">${post.media_type === "video" ? "&#127916;" : "&#128444;"}</div>`;
+  if (post.media_type === "video") return `<div class="thumb"><video src="${esc(url)}" muted playsinline preload="metadata"></video></div>`;
+  return `<div class="thumb"><img src="${esc(url)}" alt="" loading="lazy"></div>`;
+}
+
+async function refresh() {
+  try {
+    S = await api("/api/state");
+    render();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+function showTab(name) {
+  current = name;
+  $$(".tab").forEach(el => el.classList.toggle("active", el.id === "tab-" + name));
+  $$("#nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  if (name === "new" && S) renderPlatformPicker($("#np-platforms").children.length === 0);
+}
+function render() {
+  renderHome();
+  renderQueue();
+  renderCalendar();
+  renderShop();
+  renderAgents();
+  renderSettings();
+  if (current === "new") renderPlatformPicker(false);
+}
+
+function renderHome() {
+  const posts = S.posts;
+  const count = fn => posts.filter(fn).length;
+  const upcoming = posts
+    .filter(p => ["scheduled", "needs_approval", "needs_manual"].includes(p.status))
+    .sort((a, b) => String(a.scheduled_at || "").localeCompare(String(b.scheduled_at || "")))
+    .slice(0, 6);
+  const platforms = Object.entries(S.platforms).map(([name, p]) =>
+    `<div class="plat"><span class="dot ${p.connected ? "on" : ""}"></span><strong>${esc(p.label)}</strong> ` +
+    `<span class="${p.connected ? "ok" : "muted"}">${p.connected ? "Connected" : "Not connected - add: " + esc(p.missing.join(", "))}</span>` +
+    ((S.token_issues || {})[name] ? `<div class="note bad">${esc((S.token_issues || {})[name].message)}</div>` : "") + `</div>`
+  ).join("");
+  const byPlatform = {};
+  S.posts.forEach(p => (p.platforms || []).forEach(name => {
+    byPlatform[name] = byPlatform[name] || {posted: 0, failed: 0};
+    const r = (p.results || {})[name];
+    if (r && r.ok) byPlatform[name].posted++;
+    else if (r && !r.skipped) byPlatform[name].failed++;
+  }));
+  const analytics = Object.keys(byPlatform).length
+    ? `<div class="panel"><h3>Analytics</h3>` + Object.entries(byPlatform).map(([name, v]) =>
+        `<div class="plat"><strong>${esc((S.platforms[name] || {label: name}).label)}</strong> <span class="muted">posted ${v.posted}, failed ${v.failed}</span></div>`).join("") + `</div>`
+    : "";
+  const aiText = S.ai.provider === "openai" ? "ChatGPT (OpenAI)" :
+    S.ai.provider === "gemini" ? "Google Gemini" : "Template only - add an OpenAI or Gemini key in Settings";
+  const modeText = S.mode === "auto" ? "Auto mode: due posts go out by themselves." : "Queue mode: you press Post now on each due post.";
+  const tokenIssues = Object.entries(S.token_issues || {});
+  const issueBanner = tokenIssues.length
+    ? `<div class="panel" style="border-color:var(--red)"><h3>Token refresh problems</h3>` +
+      tokenIssues.map(([name, info]) => `<div class="note bad"><strong>${esc((S.platforms[name] || {label: name}).label)}:</strong> ${esc(info.message)} <span class="muted">(${esc(prettyTime(info.at))})</span></div>`).join("") +
+      `<p class="hint">Open Settings, update the token or refresh settings, and press Test connection.</p></div>`
+    : "";
+  $("#tab-home").innerHTML = `
+    <h2>Dashboard</h2>
+    ${issueBanner}
+    <div class="cards">
+      <div class="card"><div class="num">${count(p => p.status === "scheduled")}</div><div>Scheduled</div></div>
+      <div class="card"><div class="num">${count(p => ["needs_approval", "needs_manual"].includes(p.status))}</div><div>Need your OK</div></div>
+      <div class="card"><div class="num">${count(p => p.status === "posted")}</div><div>Posted</div></div>
+      <div class="card"><div class="num">${S.products.length}</div><div>Shop products</div></div>
+    </div>
+    <div class="panel">
+      <div class="row"><strong>${esc(modeText)}</strong><button class="primary" onclick="runAgents('all')">Run all 5 agents</button></div>
+      <p class="hint">Caption AI: ${esc(aiText)}</p>
+    </div>
+    <div class="panel"><h3>Platforms</h3>${platforms}</div>
+    <div class="panel"><h3>Next up</h3>${upcoming.length ? upcoming.map(miniPost).join("") : '<p class="muted">Nothing scheduled. Add a post, or import products from your shop.</p>'}</div>
+    ${analytics}`;
+}
+function miniPost(p) {
+  const st = STATUS[p.status] || [p.status, "gray"];
+  const names = p.platforms.map(x => (S.platforms[x] || {label: x}).label).join(", ");
+  return `<div class="mini"><span class="badge ${st[1]}">${esc(st[0])}</span> <strong>${esc(p.title || firstLine(p.caption) || "Untitled")}</strong> ` +
+    `<span class="muted">${p.scheduled_at ? esc(prettyTime(p.scheduled_at)) + " - " : ""}${esc(names)}</span></div>`;
+}
+
+function renderQueue() {
+  const posts = S.posts;
+  $("#tab-queue").innerHTML = "<h2>Queue</h2>" + (posts.length
+    ? `<div class="posts">${posts.map(postCard).join("")}</div>`
+    : '<div class="panel"><p class="muted">No posts yet.</p><button class="primary" onclick="showTab(\'new\')">Add your first post</button></div>');
+}
+function renderCalendar() {
+  const posts = [...S.posts].sort((a, b) => String(a.scheduled_at || "").localeCompare(String(b.scheduled_at || "")));
+  const groups = {};
+  posts.forEach(p => {
+    const day = (p.scheduled_at || "unscheduled").slice(0, 10);
+    (groups[day] = groups[day] || []).push(p);
+  });
+  const html = Object.keys(groups).sort().map(day =>
+    `<div class="panel"><h3>${esc(day === "unscheduled" ? "No date set" : day)}</h3>` +
+    groups[day].map(p => {
+      const st = STATUS[p.status] || [p.status, "gray"];
+      return `<div class="mini"><span class="badge ${st[1]}">${esc(st[0])}</span> <strong>${esc(p.title || firstLine(p.caption) || "Untitled")}</strong> <span class="muted">${esc((p.platforms || []).join(", "))}</span></div>`;
+    }).join("") + `</div>`
+  ).join("");
+  $("#tab-calendar").innerHTML = "<h2>Calendar</h2>" + (posts.length ? html : '<div class="panel"><p class="muted">No posts yet.</p></div>');
+}
+function postCard(p) {
+  const st = STATUS[p.status] || [p.status, "gray"];
+  const results = p.results || {};
+  const pills = p.platforms.map(name => {
+    const r = results[name];
+    const info = S.platforms[name] || {label: name};
+    const state = r ? (r.ok ? "ok" : (r.skipped ? "skip" : "bad")) : "";
+    return `<span class="pill ${state}" title="${esc(r ? r.detail : "Not tried yet")}">${esc(info.label)}</span>`;
+  }).join("");
+  const problems = p.platforms.map(name => {
+    const r = results[name];
+    if (!r || r.ok) return "";
+    return `<div class="note ${r.skipped ? "" : "bad"}">${esc((S.platforms[name] || {label: name}).label)}: ${esc(r.detail)}</div>`;
+  }).join("");
+  const links = p.platforms.map(name => {
+    const r = results[name];
+    if (!r || !r.ok || !r.url) return "";
+    return `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc((S.platforms[name] || {label: name}).label)}</a>`;
+  }).filter(Boolean).join(" - ");
+  const tags = (p.hashtags || []).map(t => "#" + esc(t)).join(" ");
+  const canEdit = p.status !== "posted";
+  return `<div class="post">
+    ${thumb(p)}
+    <div class="post-main">
+      <div class="row wrap"><strong>${esc(p.title || "Untitled")}</strong><span class="badge ${st[1]}">${esc(st[0])}</span>
+        ${p.scheduled_at ? `<span class="muted">${esc(prettyTime(p.scheduled_at))}</span>` : ""}
+        <span class="muted">${esc(SOURCE[p.source] || p.source)}</span></div>
+      ${p.caption ? `<div class="caption">${esc(p.caption)}${tags ? `<div class="tags">${tags}</div>` : ""}</div>` : '<div class="muted">No caption yet.</div>'}
+      ${p.link ? `<div class="muted link">${esc(p.link)}</div>` : ""}
+      <div class="pills">${pills}</div>
+      ${problems}
+      ${links ? `<div class="done-links">Posted: ${links}</div>` : ""}
+      <div class="actions">
+        ${canEdit ? `<button class="primary" onclick="postAction('${p.id}','post_now')">Post now</button>` : ""}
+        ${!["draft", "ready", "posted"].includes(p.status) ? `<button onclick="postAction('${p.id}','mark_posted')">Mark posted</button>` : ""}
+        ${canEdit ? `<button onclick="postAction('${p.id}','caption')">Rewrite with AI</button>` : ""}
+        ${canEdit ? `<input type="datetime-local" id="when-${p.id}" value="${esc(toLocalInput(p.scheduled_at))}"><button onclick="setTime('${p.id}')">Set time</button>` : ""}
+        <button class="danger" onclick="postAction('${p.id}','delete')">Delete</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderShop() {
+  const shared = new Set(S.shared_products || []);
+  const shopifyReady = !!(S.settings.shopify_store && S.settings.shopify_access_token);
+  const etsyReady = !!(S.settings.etsy_api_key && S.settings.etsy_shop_id);
+  const products = S.products.map(p => {
+    const image = p.image_url
+      ? `<div class="thumb"><img src="${esc(p.image_url)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('empty');this.parentNode.textContent='&#128717;';"></div>`
+      : '<div class="thumb empty">&#128717;</div>';
+    const action = shared.has(p.id)
+      ? '<span class="muted">Post made</span>'
+      : (p.image_url ? `<button onclick="shareProduct('${esc(p.id)}')">Share now</button>` : '<span class="muted">No picture</span>');
+    return `<div class="post small">${image}
+      <div class="post-main">
+        <div class="row wrap"><strong>${esc(p.title)}</strong>${p.price ? `<span class="muted">${esc(p.price)}</span>` : ""}<span class="badge gray">${esc(SOURCE[p.source] || p.source)}</span></div>
+        <div class="muted clamp">${esc(p.description || "")}</div>
+        <div class="actions">${p.product_url ? `<a href="${esc(p.product_url)}" target="_blank" rel="noopener">Open product</a>` : ""}${action}</div>
+      </div></div>`;
+  }).join("");
+  $("#tab-shop").innerHTML = `<h2>Shop</h2>
+    <div class="panel"><h3>Shopify</h3>
+      <p class="muted">${shopifyReady ? "Connected as " + esc(S.settings.shopify_store) : "Not connected. Add your store name and Admin API token in Settings."}</p>
+      <button class="primary" ${shopifyReady ? "" : "disabled"} onclick="importShop('shopify')">Import products from Shopify</button></div>
+    <div class="panel"><h3>Etsy</h3>
+      <p class="muted">${etsyReady ? "Connected" : "Not connected. Add your Etsy API key and shop ID in Settings."}</p>
+      <button class="primary" ${etsyReady ? "" : "disabled"} onclick="importShop('etsy')">Import listings from Etsy</button></div>
+    <div class="panel"><h3>Dropshipping or any other shop (CSV or JSON feed)</h3>
+      <p class="muted">The file needs columns: title, description, image_url, product_url, price.</p>
+      <div class="row wrap"><input type="file" id="feed-file" accept=".csv,.json"><button onclick="importFeed()">Import feed file</button></div></div>
+    <div class="panel"><h3>Products (${S.products.length})</h3>${products || '<p class="muted">No products yet. Import a shop above.</p>'}</div>`;
+}
+
+function renderAgents() {
+  $("#tab-agents").innerHTML = `<h2>Agents</h2>
+    <div class="row panel"><span class="muted">Each agent does one job. Run all of them together, or run one.</span>
+      <button class="primary" onclick="runAgents('all')">Run all 5 agents</button></div>` +
+    S.agents.map(a => `<div class="panel agent">
+      <div class="row"><strong>${esc(a.label)}</strong><button onclick="runAgents('${a.name}')">Run</button></div>
+      <p class="muted">${esc(a.what)}</p>
+      <p class="last">${a.last ? "Last run " + esc(prettyTime(a.last.last_run)) + ": " + esc(a.last.message) : "Not run yet."}</p>
+    </div>`).join("");
+}
+
+function renderSettings() {
+  const env = new Set(S.settings._env || []);
+  const html = SETTINGS.map(group => {
+    const groupTest = group.test ? `<div class="row"><span></span><button type="button" class="test" data-test="${esc(group.test)}" onclick="testKey('${esc(group.test)}', this)">Test connection</button><span class="test-result" data-test="${esc(group.test)}"></span></div>` : "";
+    const fields = group.fields.map(f => {
+      const key = f.key;
+      const masked = S.settings[key] === "********";
+      const fromEnv = env.has(key);
+      let input;
+      if (f.type === "select") {
+        input = `<select data-key="${key}" ${fromEnv ? "disabled" : ""}>` + f.options.map(([value, text]) =>
+          `<option value="${esc(value)}" ${S.settings[key] === value ? "selected" : ""}>${esc(text)}</option>`).join("") + "</select>";
+      } else if (f.secret) {
+        input = `<input type="password" data-key="${key}" data-secret="1" autocomplete="off" placeholder="${masked ? "Saved. Type a new value to replace." : "Not set"}" ${fromEnv ? "disabled" : ""}>`;
+      } else {
+        input = `<input type="text" data-key="${key}" value="${esc(S.settings[key] || "")}" placeholder="${esc(f.placeholder || "")}" ${fromEnv ? "disabled" : ""}>`;
+      }
+      const testButton = f.test ? `<button type="button" class="test" data-test="${esc(f.test)}" onclick="testKey('${esc(f.test)}', this)">Test</button>` : "";
+      const testResult = f.test ? `<span class="test-result" data-test="${esc(f.test)}"></span>` : "";
+      return `<label>${esc(f.label)}${fromEnv ? ' <span class="muted">(set by an environment variable)</span>' : ""}${input}${testButton}${testResult}</label>`;
+    }).join("");
+    return `<div class="panel"><h3>${esc(group.title)}</h3>${fields}${groupTest}</div>`;
+  }).join("");
+  const guide = `<div class="panel"><h3>Key setup guide</h3><p class="hint">Follow these steps for each platform. Queue mode works with no keys: posts wait in the queue and say "Post by hand".</p>
+    <details><summary>Instagram and Facebook (Meta)</summary>
+      <ol>
+        <li>Go to developers.facebook.com and create an app (type Business). Add Facebook Login and Instagram Graph API.</li>
+        <li>In the app, get an access token with pages_manage_posts and instagram_content_publish. Use the Graph API Explorer.</li>
+        <li>Paste the token in "Meta access token". Put your Instagram user ID in "Instagram user ID" and your Facebook Page ID in "Facebook Page ID".</li>
+        <li>For auto-refresh, paste your app ID and app secret in the matching fields.</li>
+      </ol></details>
+    <details><summary>TikTok</summary>
+      <ol>
+        <li>Go to developers.tiktok.com, create an app, and request the Content Posting API.</li>
+        <li>Get an access token with video.publish scope.</li>
+        <li>Paste the token in "TikTok access token". Pick privacy (use SELF_ONLY until the app is approved).</li>
+        <li>For auto-refresh, paste client key, client secret and refresh token.</li>
+      </ol></details>
+    <details><summary>YouTube</summary>
+      <ol>
+        <li>Go to console.cloud.google.com, create a project, and enable YouTube Data API v3.</li>
+        <li>Create an OAuth client (Desktop app) and get client ID and secret.</li>
+        <li>Run the OAuth flow with youtube.upload scope to get an access token and refresh token.</li>
+        <li>Paste access token, client ID, client secret and refresh token.</li>
+      </ol></details>
+    <details><summary>Pinterest</summary>
+      <ol>
+        <li>Go to developers.pinterest.com, create an app, and get an access token with pins:write.</li>
+        <li>Paste the token in "Pinterest access token" and your board ID in "Pinterest board ID".</li>
+      </ol></details>
+    <details><summary>X (Twitter)</summary>
+      <ol>
+        <li>Go to developer.x.com, create a project and app with write permission.</li>
+        <li>Generate a user access token with tweet.write and media.write.</li>
+        <li>Paste the token in "X access token".</li>
+      </ol></details>
+    <details><summary>Shopify</summary>
+      <ol>
+        <li>In Shopify admin, create a custom app with read_products scope.</li>
+        <li>Install the app and copy the Admin API access token.</li>
+        <li>Paste store name and token in Settings.</li>
+      </ol></details>
+    <details><summary>Etsy</summary>
+      <ol>
+        <li>Go to etsy.com/developers, create an app (keystring plus shared secret).</li>
+        <li>Paste "keystring:shared_secret" in "Etsy API key".</li>
+        <li>Add your shop ID and access token if you have one.</li>
+      </ol></details></div>`;
+  $("#tab-settings").innerHTML = `<h2>Settings</h2>
+    <p class="hint">Everything is stored in config.json on this computer. Keys are never shown again after you save them.</p>
+    ${guide}${html}<div class="row"><span></span><button class="primary" onclick="saveSettings()">Save settings</button><button onclick="refreshAllTokens()">Refresh all tokens</button></div>
+    <div class="panel"><h3>Backup and restore</h3>
+      <p class="hint">Save a copy of your queue, products and state, or load one back.</p>
+      <div class="row wrap"><button onclick="backupData()">Download backup</button><input type="file" id="restore-file" accept="application/json"><button onclick="restoreData()">Restore from file</button></div></div>`;
+}
+
+function mediaType() {
+  const file = $("#np-file").files[0];
+  if (file) return /\.(mp4|mov|m4v|webm)$/i.test(file.name) ? "video" : "photo";
+  const url = $("#np-media").value.trim().split("?")[0];
+  return /\.(mp4|mov|m4v|webm|avi)$/i.test(url) ? "video" : "photo";
+}
+function renderPlatformPicker(reset) {
+  if (!S) return;
+  const type = mediaType();
+  const chosen = reset
+    ? (type === "video" ? ["instagram", "facebook", "tiktok", "youtube"] : ["instagram", "facebook", "pinterest"])
+    : $$(".np-platform:checked").map(x => x.value);
+  $("#np-platforms").innerHTML = Object.keys(S.platforms).map(name => {
+    const p = S.platforms[name];
+    const ok = p.media.includes(type);
+    const only = p.media.length === 1 ? (p.media[0] === "video" ? "videos only" : "photos only") : "";
+    const note = ok ? (p.connected ? "" : " - not connected") : " - " + only;
+    return `<label class="check ${ok ? "" : "off"}"><input type="checkbox" class="np-platform" value="${name}" ${ok && chosen.includes(name) ? "checked" : ""} ${ok ? "" : "disabled"}> ${esc(p.label)}<span class="muted">${esc(note)}</span></label>`;
+  }).join("");
+}
+
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Could not read the file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function submitNewPost(event) {
+  event.preventDefault();
+  try {
+    let media = $("#np-media").value.trim();
+    const file = $("#np-file").files[0];
+    if (file) {
+      if (file.size > 55 * 1024 * 1024) throw new Error("That file is larger than 55 MB.");
+      const uploaded = await api("/api/upload", {filename: file.name, data: await readFile(file)});
+      media = uploaded.path;
+    }
+    if (!media) throw new Error("Choose a picture or video, or paste a link to one.");
+    const platforms = $$(".np-platform:checked").map(x => x.value);
+    const post = await api("/api/posts", {
+      media: media, title: $("#np-title").value, caption: $("#np-caption").value,
+      link: $("#np-link").value, alt_text: $("#np-alt").value, platforms: platforms, scheduled_at: $("#np-when").value || null
+    });
+    event.target.reset();
+    renderPlatformPicker(true);
+    const st = STATUS[post.status] || [post.status];
+    toast("Post added: " + st[0].toLowerCase() + (post.scheduled_at ? " for " + prettyTime(post.scheduled_at) : "") + ".");
+    showTab("queue");
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function postAction(id, action) {
+  try {
+    if (action === "delete" && !confirm("Delete this post?")) return;
+    await api(`/api/posts/${id}/${action}`, {});
+    if (action === "post_now") toast("Tried to post. Check the badges for the result.");
+    if (action === "caption") toast("Caption and hashtags written.");
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function setTime(id) {
+  const value = $("#when-" + id).value;
+  if (!value) return toast("Pick a date and time first.", true);
+  try {
+    await api(`/api/posts/${id}/schedule`, {scheduled_at: value});
+    toast("Time saved.");
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function runAgents(name) {
+  try {
+    const data = await api("/api/agents/run", {agent: name});
+    const messages = data.results.map(r => r.message);
+    toast(messages.join(" "));
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function testKey(target, btn) {
+  const result = document.querySelector(`.test-result[data-test="${target}"]`);
+  const oldText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Testing...";
+  try {
+    const data = await api("/api/test", {target: target});
+    if (result) {
+      result.textContent = data.detail;
+      result.className = "test-result " + (data.ok ? "ok" : "bad");
+    }
+    toast(data.detail, !data.ok);
+  } catch (err) {
+    if (result) {
+      result.textContent = err.message;
+      result.className = "test-result bad";
+    }
+    toast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = oldText;
+  }
+}
+async function backupData() {
+  try {
+    const data = await api("/api/backup");
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "postflow-backup.json"; a.click();
+    URL.revokeObjectURL(url);
+    toast("Backup downloaded.");
+  } catch (err) { toast(err.message, true); }
+}
+async function restoreData() {
+  try {
+    const file = $("#restore-file").files[0];
+    if (!file) throw new Error("Choose a backup file first.");
+    const text = await file.text();
+    const data = JSON.parse(text);
+    await api("/api/restore", data);
+    toast("Backup restored.");
+    await refresh();
+  } catch (err) { toast(err.message, true); }
+}
+async function refreshAllTokens() {
+  try {
+    const data = await api("/api/refresh_all", {});
+    const lines = Object.entries(data.results).map(([k, v]) => `${k}: ${v.detail}`);
+    toast(lines.join(" "), Object.values(data.results).some(v => !v.ok));
+    await refresh();
+  } catch (err) { toast(err.message, true); }
+}
+async function saveSettings() {
+  try {
+    const updates = {};
+    $$("#tab-settings [data-key]").forEach(el => {
+      if (el.disabled) return;
+      const key = el.dataset.key;
+      if (el.dataset.secret) {
+        if (el.value.trim()) updates[key] = el.value.trim();
+      } else {
+        updates[key] = el.value;
+      }
+    });
+    await api("/api/settings", {updates: updates});
+    toast("Settings saved.");
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function importShop(source) {
+  try {
+    const data = await api("/api/shops/import", {source: source});
+    toast(data.result.message);
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function importFeed() {
+  try {
+    const file = $("#feed-file").files[0];
+    if (!file) throw new Error("Choose a CSV or JSON feed file first.");
+    const uploaded = await api("/api/upload", {filename: file.name, data: await readFile(file)});
+    const data = await api("/api/shops/import", {source: "feed", path: uploaded.path});
+    toast(data.result.message);
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+async function shareProduct(id) {
+  try {
+    const data = await api("/api/products/share", {product_id: id});
+    toast("Post made and scheduled for " + prettyTime(data.post.scheduled_at) + ".");
+    showTab("queue");
+    await refresh();
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+$("#nav").innerHTML = TABS.map(([id, label]) => `<button data-tab="${id}" onclick="showTab('${id}')">${esc(label)}</button>`).join("");
+$("#new-post-form").addEventListener("submit", submitNewPost);
+$("#np-file").addEventListener("change", () => renderPlatformPicker(true));
+$("#np-media").addEventListener("change", () => renderPlatformPicker(true));
+showTab("home");
+refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: postflow
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py web --no-browser
+    envVars:
+      - key: PORT
+        value: 8765
+      - key: HOST
+        value: 0.0.0.0
+      - key: POSTFLOW_DATA_DIR
+        value: /opt/render/project/src/storage/data
+      - key: POSTFLOW_MEDIA_DIR
+        value: /opt/render/project/src/storage/media
+    disk:
+      name: postflow-storage
+      mountPath: /opt/render/project/src/storage
+      sizeGB: 1

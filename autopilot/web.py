@@ -192,17 +192,18 @@ class Handler(BaseHTTPRequestHandler):
         return data
 
     def do_GET(self):
+        path = urlsplit(self.path).path
+        # Media files stay public so platforms like Instagram and TikTok can fetch them.
+        if path.startswith("/media/"):
+            return self._serve_media(path[len("/media/"):])
         if not self._require_auth():
             return
-        path = urlsplit(self.path).path
         if path in ("/", "/index.html"):
             return self._send(200, DASHBOARD.read_text(encoding="utf-8"), "text/html; charset=utf-8")
         if path == "/api/state":
             return self._send(200, snapshot(self.app))
         if path == "/api/backup":
             return self._send(200, self._backup())
-        if path.startswith("/media/"):
-            return self._serve_media(path[len("/media/"):])
         self._send(404, {"error": "Not found."})
 
     def do_POST(self):
